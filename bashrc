@@ -115,10 +115,19 @@ if ! shopt -oq posix; then
     . /etc/bash_completion
   fi
 fi
-export PATH="$HOME/.foundry/bin:$PATH"
+# Lisää hakemisto PATHin alkuun vain, jos se on olemassa eikä ole jo mukana
+# (estää duplikaatit, kun bashrc ladataan uudelleen tmuxissa ja alikuorissa)
+path_prepend() {
+    [ -d "$1" ] || return 0
+    case ":$PATH:" in
+        *":$1:"*) ;;
+        *) PATH="$1:$PATH" ;;
+    esac
+}
 
 # Polut ja työkalut
-export PATH="$HOME/.local/bin:$PATH"
+path_prepend "$HOME/.foundry/bin"
+path_prepend "$HOME/.local/bin"
 [ -f /usr/share/doc/fzf/examples/key-bindings.bash ] && source /usr/share/doc/fzf/examples/key-bindings.bash
 [ -f /usr/share/doc/fzf/examples/completion.bash ] && source /usr/share/doc/fzf/examples/completion.bash
 eval "$(zoxide init bash)"
@@ -145,10 +154,6 @@ export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
 
-
-# Added by Antigravity CLI installer
-export PATH="/home/pate026/.local/bin:$PATH"
-export PATH="$HOME/.local/bin:$PATH"
 alias ta="tmux new-session -A -s work"
 PS1="\$ "
 PS1="\w\$ "
@@ -271,15 +276,18 @@ if ! command -v proot-distro &> /dev/null && [ ! -d "/data/data/com.termux" ]; t
 fi
 
 
-# OpenCode CLI -ohjaus Ubuntun proot-distroon vain natiivissa Termuxissa
+# OpenCode- ja Claude Code -ohjaus Ubuntun proot-distroon vain natiivissa Termuxissa
 if [ -d "/data/data/com.termux" ] && [ "$(whoami)" != "root" ]; then
-    opencode() {
-        local dir="$PWD"
-        proot-distro login ubuntu --shared-tmp -- bash -lc "export PATH=\"\$HOME/.opencode/bin:\$PATH\"; cd \"$dir\" 2>/dev/null || cd; opencode $*"
+    # Aja komento Ubuntussa nykyisessä hakemistossa; %q säilyttää välilyönnit ja lainausmerkit
+    _ubuntu_run() {
+        local cmd dir
+        printf -v cmd '%q ' "$@"
+        printf -v dir '%q' "$PWD"
+        proot-distro login ubuntu --shared-tmp -- bash -lc "export PATH=\"\$HOME/.local/bin:\$HOME/.opencode/bin:\$PATH\"; cd $dir 2>/dev/null || cd; $cmd"
     }
+    opencode() { _ubuntu_run opencode "$@"; }
+    claude() { _ubuntu_run claude "$@"; }
 fi
 
 # OpenCode PATH (Linux Mint / Ubuntu)
-if [ -d "$HOME/.opencode/bin" ]; then
-    export PATH="$HOME/.opencode/bin:$PATH"
-fi
+path_prepend "$HOME/.opencode/bin"
