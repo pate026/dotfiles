@@ -278,3 +278,8 @@ if [ -d "/data/data/com.termux" ] && [ "$(whoami)" != "root" ]; then
         proot-distro login ubuntu --shared-tmp -- bash -lc "export PATH=\"\$HOME/.opencode/bin:\$PATH\"; cd \"$dir\" 2>/dev/null || cd; opencode $*"
     }
 fi
+
+# OpenCode PATH (Linux Mint / Ubuntu)
+if [ -d "$HOME/.opencode/bin" ]; then
+    export PATH="$HOME/.opencode/bin:$PATH"
+fi
