@@ -241,3 +241,31 @@ except Exception as e:
 ' "$host" "$model" "$prompt"
     fi
 }
+# Käynnistä tai liity 4 ikkunan dev-istuntoon (vain Linux Mint)
+if ! command -v proot-distro &> /dev/null && [ ! -d "/data/data/com.termux" ]; then
+    dev() {
+        # Jos dev-istunto on jo olemassa, liity siihen suoraan
+        if tmux has-session -t dev 2>/dev/null; then
+            if [ -n "$TMUX" ]; then
+                tmux switch-client -t dev
+            else
+                tmux attach -t dev
+            fi
+            return
+        fi
+
+        # Luo puhdas 4 ikkunan istunto taustalle
+        tmux new-session -d -s dev -n "lm"
+        tmux new-window -t dev -n "termux" "ssh -p 8022 u0_a607@100.83.23.67"
+        tmux new-window -t dev -n "ubuntu" "ssh -p 8022 -t u0_a607@100.83.23.67 'proot-distro login ubuntu'"
+        tmux new-window -t dev -n "ai" "ssh -p 8022 -t u0_a607@100.83.23.67 'OLLAMA_HOST=0.0.0.0 ollama serve; exec bash'"
+
+        # Valitse 1:lm ja avaa istunto
+        tmux select-window -t dev:1
+        if [ -n "$TMUX" ]; then
+            tmux switch-client -t dev
+        else
+            tmux attach -t dev
+        fi
+    }
+fi
