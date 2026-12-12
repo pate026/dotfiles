@@ -191,3 +191,53 @@ alias gpl='git pull'
 if command -v proot-distro &> /dev/null; then
     alias ubuntu='proot-distro login ubuntu'
 fi
+
+# Paikallinen AI-apuri (OnePlus 15 Ollama / Tailscale)
+ai() {
+    local model="qwen2.5-coder:7b"
+    local host="http://100.83.23.67:11434"
+    local prompt="$*"
+
+    # Lue myös mahdollinen putkitettu syöte (stdin)
+    if [ ! -t 0 ]; then
+        local piped
+        piped=$(cat)
+        if [ -n "$prompt" ]; then
+            prompt="$prompt"$'\n\n'"$piped"
+        else
+            prompt="$piped"
+        fi
+    fi
+
+    if [ -z "$prompt" ]; then
+        echo "Käyttö: ai <kysymys>  tai  cat tiedosto | ai <ohje>"
+        return 1
+    fi
+
+    # Puhelimessa käytetään paikallista ollama-komentoa, läppärillä Tailscale-rajapintaa
+    if command -v ollama &> /dev/null; then
+        ollama run "$model" "$prompt"
+    else
+        python3 -c '
+import json, sys, urllib.request
+
+url = sys.argv[1] + "/api/generate"
+payload = json.dumps({
+    "model": sys.argv[2],
+    "prompt": sys.argv[3],
+    "stream": True
+}).encode("utf-8")
+
+req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
+try:
+    with urllib.request.urlopen(req, timeout=120) as resp:
+        for line in resp:
+            chunk = json.loads(line.decode("utf-8"))
+            sys.stdout.write(chunk.get("response", ""))
+            sys.stdout.flush()
+        print()
+except Exception as e:
+    print(f"Virhe yhteydessä puhelimen Ollama-palvelimeen ({sys.argv[1]}): {e}", file=sys.stderr)
+' "$host" "$model" "$prompt"
+    fi
+}
