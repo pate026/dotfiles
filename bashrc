@@ -180,3 +180,10 @@ to-phone() { scp "$@" phone:~/; }
 vimhelp() { if [ "$1" = edit ]; then vim ~/.vimhelp.txt; else cat ~/.vimhelp.txt; fi; }
 alias ls="eza -lah"
 eval "$(zoxide init bash)"
+
+# Git-aliakset
+alias gs='git status -sb'
+alias ga='git add'
+alias gd='git diff'
+alias gp='git push'
+alias gpl='git pull'
