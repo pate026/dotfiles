@@ -153,7 +153,6 @@ alias ta="tmux new-session -A -s work"
 PS1="\$ "
 PS1="\w\$ "
 PS1="\[\033[01;34m\]\w\[\033[00m\] \$ "
-alias bat="batcat"
 
 # eza-aliakset
 alias ls='eza --icons --group-directories-first'
