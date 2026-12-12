@@ -186,3 +186,8 @@ alias ga='git add'
 alias gd='git diff'
 alias gp='git push'
 alias gpl='git pull'
+
+# Termux: Ubuntu proot-distro -pikakomento
+if command -v proot-distro &> /dev/null; then
+    alias ubuntu='proot-distro login ubuntu'
+fi
