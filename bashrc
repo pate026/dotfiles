@@ -269,3 +269,12 @@ if ! command -v proot-distro &> /dev/null && [ ! -d "/data/data/com.termux" ]; t
         fi
     }
 fi
+
+
+# OpenCode CLI -ohjaus Ubuntun proot-distroon vain natiivissa Termuxissa
+if [ -d "/data/data/com.termux" ] && [ "$(whoami)" != "root" ]; then
+    opencode() {
+        local dir="$PWD"
+        proot-distro login ubuntu --shared-tmp -- bash -lc "export PATH=\"\$HOME/.opencode/bin:\$PATH\"; cd \"$dir\" 2>/dev/null || cd; opencode $*"
+    }
+fi
