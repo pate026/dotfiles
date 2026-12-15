@@ -259,13 +259,12 @@ if ! command -v proot-distro &> /dev/null && [ ! -d "/data/data/com.termux" ]; t
             return
         fi
 
-        # Luo puhdas 4 ikkunan istunto taustalle
-        tmux new-session -d -s dev -n "lm"
+        # Luo puhdas 3 ikkunan istunto taustalle
+        tmux new-session -d -s dev -n "bash"
         tmux new-window -t dev -n "termux" "ssh -p 8022 u0_a607@100.83.23.67"
         tmux new-window -t dev -n "ubuntu" "ssh -p 8022 -t u0_a607@100.83.23.67 'proot-distro login ubuntu'"
-        tmux new-window -t dev -n "ai" "ssh -p 8022 -t u0_a607@100.83.23.67 'OLLAMA_HOST=0.0.0.0 ollama serve; exec bash'"
 
-        # Valitse 1:lm ja avaa istunto
+        # Valitse 1:bash ja avaa istunto
         tmux select-window -t dev:1
         if [ -n "$TMUX" ]; then
             tmux switch-client -t dev
@@ -291,3 +290,13 @@ fi
 
 # OpenCode PATH (Linux Mint / Ubuntu)
 path_prepend "$HOME/.opencode/bin"
+
+# --- Aliakset ---
+alias c='clear'
+alias ls='eza --icons --group-directories-first'
+alias ll='eza -la --icons --git --group-directories-first'
+alias la='eza -A --icons --group-directories-first'
+alias lt='eza --tree --level=2 --icons'
+alias gs='git status -sb'
+alias gl='git log --oneline --graph --decorate -n 15'
+alias update='sudo apt update && sudo apt upgrade -y && sudo apt autoremove -y'
