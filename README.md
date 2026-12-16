@@ -5,6 +5,7 @@ Shared shell, prompt and editor config for my machines (Linux Mint, Termux, Alpi
 | File | Linked to |
 |------|-----------|
 | `bashrc` | `~/.bashrc` |
+| `zshrc` | `~/.zshrc` (Linux Mint only, linked manually) |
 | `tmux.conf` | `~/.tmux.conf` |
 | `vimrc` | `~/.vimrc` |
 | `starship.toml` | `~/.config/starship.toml` |
@@ -22,5 +23,5 @@ and any existing file is moved to `<name>.bak` (or a timestamped `.bak`) before 
 
 ## Prompt
 
-Starship's `os` module shows a per-OS symbol: Mint 🌿 (starship default),
+Starship's `os` module shows a per-OS symbol: Mint 🐧,
 Ubuntu ⚡, Android/Termux 🤖 (default), Alpine 🏔.
