@@ -21,6 +21,7 @@ style = "bold white"
 [os.symbols]
 Alpine = "🏔 "
 Linux = "🐧 "
+Mint = "🐧 "
 Ubuntu = "⚡ "
 
 [directory]
